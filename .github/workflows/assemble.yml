@@ -1,0 +1,36 @@
+name: Kiểm tra và ghép bộ truyện
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        description: "Mã lần chạy Đọc truyện"
+permissions:
+  actions: read
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: chapter-*
+          path: tracks
+          merge-multiple: true
+      - name: Kiểm tra từng chương
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python3 tools/catalog.py
+      - name: Lưu kết quả vào nhánh riêng
+        env:
+          BUILD_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tracks/*.mp3 playlist.json
+          git commit -m "Ghép các tệp MP3 và cập nhật thời lượng từng chương"
+          git push origin "HEAD:refs/heads/audio-$BUILD_ID"
