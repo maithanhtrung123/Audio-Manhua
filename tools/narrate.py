@@ -9,6 +9,7 @@ from korvatts.text_processor import chunk_text
 
 numbers = 'một hai ba bốn năm sáu bảy tám chín mười'.split()
 numbers += ['mười ' + w for w in 'một hai ba bốn lăm sáu bảy tám chín'.split()] + ['hai mươi']
+numbers += ['hai mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['ba mươi']
 titles = Path('titles.txt').read_text(encoding='utf8').splitlines()
 
 

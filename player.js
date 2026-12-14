@@ -122,7 +122,7 @@ audio.onerror = () => $('status').textContent = 'Không tải được âm thanh
 audio.onended = () => {
   if ($('auto').checked && tracks[index+1]) select(index+1,true);
   else {
-    $('status').textContent = tracks[index+1] ? 'Đã hết chương.' : 'Bạn đã nghe hết 20 chương.';
+    $('status').textContent = tracks[index+1] ? 'Đã hết chương.' : 'Bạn đã nghe hết '+tracks.length+' chương.';
     save();
   }
 };
