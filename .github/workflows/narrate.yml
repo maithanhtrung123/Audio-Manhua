@@ -2,10 +2,18 @@ name: Đọc truyện
 on:
   workflow_dispatch:
     inputs:
+      story:
+        description: "Bộ truyện cần đọc"
+        required: true
+        type: choice
+        default: 'the-tu-dai-thua-ky'
+        options:
+          - the-tu-dai-thua-ky
+          - nam-sinh-hoc-vien-nu-sinh
       chapters:
         description: "Số chương cần đọc (mảng JSON)"
         required: true
-        default: '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70]'
+        default: '[1,2,3,4,5]'
 permissions:
   contents: read
 jobs:
@@ -21,6 +29,9 @@ jobs:
         with:
           sparse-checkout: |
             chapters
+            library.json
+            stories
+            titles.txt
             tools
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -37,11 +48,14 @@ jobs:
           done
       - name: Tạo tệp MP3
         env:
+          STORY: ${{ inputs.story }}
           CHAPTER: ${{ matrix.chapter }}
-        run: python tools/narrate.py "$CHAPTER"
+        run: python tools/narrate.py --story "$STORY" "$CHAPTER"
       - uses: actions/upload-artifact@v4
         with:
           name: chapter-${{ matrix.chapter }}
-          path: tracks/*.mp3
+          path: |
+            tracks/*.mp3
+            stories/*/tracks/*.mp3
           if-no-files-found: error
           retention-days: 2

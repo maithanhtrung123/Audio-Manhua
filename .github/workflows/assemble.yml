@@ -2,6 +2,14 @@ name: Kiểm tra và ghép bộ truyện
 on:
   workflow_dispatch:
     inputs:
+      story:
+        description: "Bộ truyện cần ghép"
+        required: true
+        type: choice
+        default: 'the-tu-dai-thua-ky'
+        options:
+          - the-tu-dai-thua-ky
+          - nam-sinh-hoc-vien-nu-sinh
       run_id:
         required: true
         description: "Mã lần chạy Đọc truyện"
@@ -18,19 +26,42 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
           pattern: chapter-*
-          path: tracks
+          path: _tracks_tmp
           merge-multiple: true
-      - name: Kiểm tra từng chương
+      - name: Chuyển tệp MP3 vào thư mục truyện và kiểm tra
+        env:
+          STORY: ${{ inputs.story }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          python3 tools/catalog.py
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+
+          story_id = os.environ['STORY']
+          root = Path('.').resolve()
+          lib = json.loads((root / 'library.json').read_text(encoding='utf8'))
+          story = next((s for s in lib if s['id'] == story_id), None)
+          if not story:
+              raise ValueError(f'Unknown story: {story_id}')
+          base = (root / story['base']).resolve() if story.get('base') else root
+          if base != root and not base.is_relative_to(root):
+              raise ValueError(f'Invalid base path: {base}')
+          dest = base / 'tracks'
+          dest.mkdir(parents=True, exist_ok=True)
+          tmp = root / '_tracks_tmp'
+          for mp3 in tmp.rglob('*.mp3'):
+              shutil.move(str(mp3), str(dest / mp3.name))
+          shutil.rmtree(tmp, ignore_errors=True)
+          PY
+          python3 tools/catalog.py --story "$STORY"
       - name: Lưu kết quả vào nhánh riêng
         env:
           BUILD_ID: ${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tracks/*.mp3 playlist.json
+          git add library.json playlist.json tracks/*.mp3 stories/*/playlist.json stories/*/tracks/*.mp3 2>/dev/null || true
+          git add -u
           git commit -m "Ghép các tệp MP3 và cập nhật thời lượng từng chương"
           git push origin "HEAD:refs/heads/audio-$BUILD_ID"

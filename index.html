@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a1c21">
-  <title>Thê tử của ta là đại lão Đại Thừa kỳ · Liên Âm</title>
-  <meta name="description" content="Nghe và đọc 70 chương đầu truyện tiên hiệp của Hàm Ngư Lão Bạch, giọng nữ Ngọc Huyền.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <!-- TODO(security): Static GitHub Pages hosting does not allow custom HTTP response headers such as X-Frame-Options, CSP frame-ancestors, or X-Content-Type-Options: nosniff. Configure these at the CDN/reverse-proxy layer if moved off GitHub Pages. -->
+  <title>Liên Âm · Thư viện truyện audio</title>
+  <meta name="description" content="Thư viện truyện audio tiếng Việt với giọng đọc Ngọc Huyền và bản đọc chữ đầy đủ.">
   <meta property="og:image" content="https://maithanhtrung123.github.io/Audio-Manhua/cover.webp">
   <link rel="icon" href="lotus.svg">
   <link rel="stylesheet" href="style.css">
@@ -13,64 +15,76 @@
 </head>
 <body>
   <header><div class="wrap bar">
-    <div class="brand"><img src="lotus.svg" width="39" height="39" alt="">Liên Âm</div>
-    <button id="share" class="subtle" data-icon="share">Chia sẻ</button>
+    <button type="button" id="brandHome" class="brand" aria-label="Về thư viện chọn truyện"><img src="lotus.svg" width="39" height="39" alt="">Liên Âm</button>
+    <div class="bar-actions">
+      <button type="button" id="backToMenu" class="subtle" data-icon="backMenu" hidden>Chọn truyện</button>
+      <button type="button" id="share" class="subtle" data-icon="share" hidden>Chia sẻ</button>
+    </div>
   </div></header>
   <main class="wrap">
-    <section class="hero" aria-label="Trình phát truyện">
-      <div class="art"><img src="cover.webp" width="900" height="900" alt="Tiên tử áo trắng nâng đóa sen xanh dưới ánh trăng"></div>
-      <div class="story">
-        <div class="genre">Tiên hiệp <i></i> Trọng sinh</div>
-        <h1>Thê tử của ta là đại lão<br> Đại Thừa kỳ</h1>
-        <p class="byline">Hàm Ngư Lão Bạch <i></i> Giọng nữ Ngọc Huyền</p>
+    <section id="menuView" class="menu-view" aria-label="Chọn truyện để nghe">
+      <div class="menu-head">
+        <p class="menu-eyebrow">Thư viện truyện audio</p>
+        <h1>Chọn truyện để nghe</h1>
+        <p class="menu-sub">Chọn một bộ truyện bên dưới để nghe giọng đọc Ngọc Huyền hoặc đọc phần chữ.</p>
       </div>
-      <div class="player">
-        <audio id="audio" preload="metadata"></audio>
-        <div class="now" aria-live="polite"><span id="number"></span><h2 id="current"></h2></div>
-        <div class="rail">
-          <input aria-label="Vị trí phát" type="range" min="0" max="100" value="0" step=".1" id="seek">
-          <div class="time"><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
-        </div>
-        <div class="controls">
-          <button id="prev" data-icon="prev" aria-label="Chương trước"></button>
-          <button id="back" data-icon="back" aria-label="Lùi 15 giây"></button>
-          <button id="play" aria-label="Phát" data-icon="play" disabled></button>
-          <button id="forward" data-icon="forward" aria-label="Tiến 15 giây"></button>
-          <button id="next" data-icon="next" aria-label="Chương sau"></button>
-        </div>
-        <div class="options">
-          <label class="rate"><span data-icon="speed"></span><span id="rateLabel">1×</span>
-            <select id="rate" aria-label="Tốc độ phát">
-              <option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.1">1.1×</option>
-              <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
-            </select>
-          </label>
-          <label class="autoplay"><input id="auto" type="checkbox" checked><span></span>Tự chuyển chương</label>
-          <a id="download" data-icon="download" download>Tải MP3</a>
-        </div>
-        <p id="status" role="status"></p>
-      </div>
+      <p id="menuStatus" role="status"></p>
+      <div id="storyGrid" class="story-grid" role="list"></div>
     </section>
-    <section class="shelf">
-      <div class="tabs">
-        <button id="listTab" aria-pressed="true" aria-controls="catalog" data-icon="list">Danh sách chương</button>
-        <button id="readTab" aria-pressed="false" aria-controls="reader" data-icon="book">Đọc truyện</button>
-        <span id="summary"></span>
-      </div>
-      <div id="catalog"><ol id="chapters"></ol></div>
-      <article id="reader" hidden>
-        <h2 id="heading"></h2>
-        <div id="prose"></div>
-        <button class="subtle" id="more">Đọc chương tiếp theo</button>
-      </article>
-    </section>
+    <div id="playerView" hidden>
+      <section class="hero" aria-label="Trình phát truyện">
+        <div class="art"><img id="coverImg" src="cover.webp" width="900" height="900" alt=""></div>
+        <div class="story">
+          <div id="storyGenres" class="genre"></div>
+          <h1 id="storyTitle"></h1>
+          <p id="storyByline" class="byline"></p>
+        </div>
+        <div class="player">
+          <audio id="audio" preload="metadata"></audio>
+          <div class="now" aria-live="polite"><span id="number"></span><h2 id="current"></h2></div>
+          <div class="rail">
+            <input aria-label="Vị trí phát" type="range" min="0" max="100" value="0" step=".1" id="seek">
+            <div class="time"><span id="elapsed">0:00</span><span id="duration">–:––</span></div>
+          </div>
+          <div class="controls">
+            <button type="button" id="prev" data-icon="prev" aria-label="Chương trước"></button>
+            <button type="button" id="back" data-icon="back" aria-label="Lùi 15 giây"></button>
+            <button type="button" id="play" aria-label="Phát" data-icon="play" disabled></button>
+            <button type="button" id="forward" data-icon="forward" aria-label="Tiến 15 giây"></button>
+            <button type="button" id="next" data-icon="next" aria-label="Chương sau"></button>
+          </div>
+          <div class="options">
+            <label class="rate"><span data-icon="speed"></span><span id="rateLabel">1×</span>
+              <select id="rate" aria-label="Tốc độ phát">
+                <option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.1">1.1×</option>
+                <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+              </select>
+            </label>
+            <label class="autoplay"><input id="auto" type="checkbox" checked><span></span>Tự chuyển chương</label>
+            <a id="download" data-icon="download" download>Tải MP3</a>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+      </section>
+      <section class="shelf">
+        <div class="tabs">
+          <button type="button" id="listTab" aria-pressed="true" aria-controls="catalog" data-icon="list">Danh sách chương</button>
+          <button type="button" id="readTab" aria-pressed="false" aria-controls="reader" data-icon="book">Đọc truyện</button>
+          <span id="summary"></span>
+        </div>
+        <div id="catalog"><ol id="chapters"></ol></div>
+        <article id="reader" hidden>
+          <h2 id="heading"></h2>
+          <div id="prose"></div>
+          <button type="button" class="subtle" id="more">Đọc chương tiếp theo</button>
+        </article>
+      </section>
+    </div>
   </main>
-  <footer class="wrap">Bản dịch tiếng Việt có hỗ trợ AI · Giọng đọc tổng hợp<br>
-    <a href="https://www.rongshuxia.com/bqx/foclamycur">Giới thiệu trên Rongshuxia</a> · <a href="https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html">Bản gốc trên iQIYI</a>
-  </footer>
+  <footer id="footer" class="wrap"></footer>
   <dialog id="shareBox"><form method="dialog"><button aria-label="Đóng">×</button></form>
     <h2>Chia sẻ truyện</h2><p id="shareInfo"></p>
     <input id="link" readonly aria-label="Đường dẫn đến vị trí đang nghe">
-    <button id="copy" class="subtle">Sao chép liên kết</button>
+    <button type="button" id="copy" class="subtle">Sao chép liên kết</button>
   </dialog>
 </body></html>

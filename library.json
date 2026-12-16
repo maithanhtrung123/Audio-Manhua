@@ -1,0 +1,64 @@
+[
+  {
+    "id": "the-tu-dai-thua-ky",
+    "base": "",
+    "title": "Thê tử của ta là đại lão Đại Thừa kỳ",
+    "displayTitle": [
+      "Thê tử của ta là đại lão",
+      "Đại Thừa kỳ"
+    ],
+    "originalTitle": "我的妻子是大乘期大佬",
+    "author": "Hàm Ngư Lão Bạch",
+    "voice": "Giọng nữ Ngọc Huyền",
+    "genres": [
+      "Tiên hiệp",
+      "Trọng sinh"
+    ],
+    "cover": "cover.webp",
+    "coverAlt": "Tiên tử áo trắng nâng đóa sen xanh dưới ánh trăng",
+    "summary": "Ma Quân trùng sinh vào thân xác phế vật, bất ngờ phát hiện thê tử thanh lãnh năm xưa nay đã là đại lão Đại Thừa kỳ đứng trên đỉnh tu chân giới.",
+    "audioCount": 50,
+    "chapterCount": 70,
+    "sources": [
+      {
+        "label": "Giới thiệu trên Rongshuxia",
+        "url": "https://www.rongshuxia.com/bqx/foclamycur"
+      },
+      {
+        "label": "Bản gốc trên iQIYI",
+        "url": "https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html"
+      },
+      {
+        "label": "Lưu trữ từ chương 51 trên czbooks",
+        "url": "https://czbooks.net/n/uip8p1"
+      }
+    ]
+  },
+  {
+    "id": "nam-sinh-hoc-vien-nu-sinh",
+    "base": "stories/nam-sinh-hoc-vien-nu-sinh",
+    "title": "Nam sinh của học viện nữ sinh",
+    "displayTitle": [
+      "Nam sinh của",
+      "học viện nữ sinh"
+    ],
+    "originalTitle": "女子学院的男生",
+    "author": "Ma Thần Thôn Thiên",
+    "voice": "Giọng nữ Ngọc Huyền",
+    "genres": [
+      "Học đường",
+      "Hài hước"
+    ],
+    "cover": "stories/nam-sinh-hoc-vien-nu-sinh/cover.webp",
+    "coverAlt": "Nam sinh mặc đồng phục xanh ngọc đứng trước cổng trường nữ sinh dưới nắng sớm mùa thu",
+    "summary": "Thiếu niên 17 tuổi Tần Phong bất đắc dĩ nhập học vào Trường nữ sinh Sung Nam, trở thành nam sinh duy nhất giữa cả ngôi trường toàn nữ sinh.",
+    "audioCount": 0,
+    "chapterCount": 5,
+    "sources": [
+      {
+        "label": "Bản chữ gốc trên 8book",
+        "url": "https://8book.com/novelbooks/141985"
+      }
+    ]
+  }
+]
