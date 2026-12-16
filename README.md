@@ -2,9 +2,9 @@
 
 [Nghe truyện trên Liên Âm](https://maithanhtrung123.github.io/Th-t-c-a-ta-l-i-l-o-i-Th-a-K-/)
 
-50 chương đầu của *我的妻子是大乘期大佬* do Hàm Ngư Lão Bạch (咸鱼老白) sáng tác. Bản dịch tiếng Việt có hỗ trợ AI dựa trên [bản chữ của iQIYI](https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html). [Trang giới thiệu trên Rongshuxia](https://www.rongshuxia.com/bqx/foclamycur) dẫn tới một ấn bản khác trên Qidian. Hai bản có thể khác nhau đôi chút.
+70 chương đầu của *我的妻子是大乘期大佬* do Hàm Ngư Lão Bạch (咸鱼老白) sáng tác. Bản dịch tiếng Việt có hỗ trợ AI dựa trên [bản chữ của iQIYI](https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html) (chương 1–50) và [bản lưu trữ công khai](https://czbooks.net/n/uip8p1) (từ chương 51). [Trang giới thiệu trên Rongshuxia](https://www.rongshuxia.com/bqx/foclamycur) dẫn tới một ấn bản khác trên Qidian. Hai bản có thể khác nhau đôi chút.
 
-Nhấn **Phát** một lần để bắt đầu. Trang tự phát chương tiếp theo cho đến hết chương 50. Bạn có thể đổi tốc độ, tua 15 giây, đọc phần chữ hoặc tải từng tệp MP3. Giọng nữ Ngọc Huyền được tổng hợp bằng [KorvaTTS](https://github.com/dogenthq/KorvaTTS).
+Nhấn **Phát** một lần để bắt đầu. Trang tự phát chương tiếp theo cho đến hết chương 70. Bạn có thể đổi tốc độ, tua 15 giây, đọc phần chữ hoặc tải từng tệp MP3. Giọng nữ Ngọc Huyền được tổng hợp bằng [KorvaTTS](https://github.com/dogenthq/KorvaTTS).
 
 Vị trí nghe được lưu riêng trên từng trình duyệt. Để nghe tiếp trên máy khác, chọn **Chia sẻ**, sao chép liên kết rồi mở trên máy đó và nhấn **Phát**.
 

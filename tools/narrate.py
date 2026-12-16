@@ -12,6 +12,8 @@ numbers += ['mười ' + w for w in 'một hai ba bốn lăm sáu bảy tám ch�
 numbers += ['hai mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['ba mươi']
 numbers += ['ba mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['bốn mươi']
 numbers += ['bốn mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['năm mươi']
+numbers += ['năm mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['sáu mươi']
+numbers += ['sáu mươi ' + w for w in 'mốt hai ba bốn lăm sáu bảy tám chín'.split()] + ['bảy mươi']
 titles = Path('titles.txt').read_text(encoding='utf8').splitlines()
 
 
