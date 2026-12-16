@@ -51,6 +51,13 @@ function icon(name) {
   return svg;
 }
 
+function setChildren(el, ...nodes) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+  nodes.forEach(node => {
+    if (node !== null && node !== undefined) el.appendChild(node);
+  });
+}
+
 document.querySelectorAll('[data-icon]').forEach(el => {
   el.prepend(icon(el.dataset.icon));
 });
@@ -156,9 +163,9 @@ function progress(t) {
 function playing() {
   if (!rows.length || !tracks || !hasAudio(tracks[index])) return;
   const paused = audio.paused;
-  $('play').replaceChildren(icon(paused ? 'play' : 'pause'));
+  setChildren($('play'), icon(paused ? 'play' : 'pause'));
   $('play').setAttribute('aria-label', paused ? 'Phát' : 'Tạm dừng');
-  rows[index].lastElementChild.replaceChildren(icon(paused ? 'play' : 'pause'));
+  setChildren(rows[index].lastElementChild, icon(paused ? 'play' : 'pause'));
 }
 
 async function play() {
@@ -188,12 +195,12 @@ function clearAudio() {
 }
 
 function select(i, start = false, time = 0) {
-  if (!activeStory || !tracks?.[i]) return;
+  if (!activeStory || !tracks || !tracks[i]) return;
   const prevRow = rows[index];
   if (prevRow && prevRow !== rows[i]) {
     prevRow.removeAttribute('aria-current');
-    prevRow.firstElementChild.replaceChildren(document.createTextNode(pad(index + 1)));
-    prevRow.lastElementChild.replaceChildren(icon(hasAudio(tracks[index]) ? 'play' : 'book'));
+    setChildren(prevRow.firstElementChild, document.createTextNode(pad(index + 1)));
+    setChildren(prevRow.lastElementChild, icon(hasAudio(tracks[index]) ? 'play' : 'book'));
   }
 
   index = i;
@@ -220,7 +227,7 @@ function select(i, start = false, time = 0) {
     if (resume) audio.currentTime = resume;
     speed();
     progress(resume);
-    rows[i].firstElementChild.replaceChildren(icon('sound'));
+    setChildren(rows[i].firstElementChild, icon('sound'));
     playing();
     if (start) play();
   } else {
@@ -231,10 +238,10 @@ function select(i, start = false, time = 0) {
     $('seek').max = 100;
     resume = 0;
     progress(0);
-    $('play').replaceChildren(icon('play'));
+    setChildren($('play'), icon('play'));
     $('play').setAttribute('aria-label', 'Phát');
-    rows[i].firstElementChild.replaceChildren(icon('book'));
-    rows[i].lastElementChild.replaceChildren(icon('book'));
+    setChildren(rows[i].firstElementChild, icon('book'));
+    setChildren(rows[i].lastElementChild, icon('book'));
     $('status').textContent = 'Chương này chưa có bản đọc. Bạn có thể đọc phần chữ bên dưới.';
   }
 
@@ -316,7 +323,7 @@ if ('mediaSession' in navigator) {
 }
 
 async function showText(i) {
-  if (!activeStory || !tracks?.[i]) return;
+  if (!activeStory || !tracks || !tracks[i]) return;
   const storyId = activeStory.id;
   $('heading').textContent = 'Chương ' + (i + 1) + ' · ' + tracks[i].title;
   $('prose').textContent = 'Đang tải chương…';
@@ -324,11 +331,11 @@ async function showText(i) {
     const r = await fetch(storyPath(activeStory, 'chapters/' + pad(i + 1) + '.txt'));
     if (!r.ok) throw Error();
     const body = await r.text();
-    if (activeStory?.id === storyId && index === i) {
+    if (activeStory && activeStory.id === storyId && index === i) {
       $('prose').textContent = body.trim().replace(/\r?\n/g, '\n\n');
     }
   } catch {
-    if (activeStory?.id === storyId && index === i) {
+    if (activeStory && activeStory.id === storyId && index === i) {
       $('prose').textContent = 'Không tải được chương. Nhấn Đọc truyện để thử lại.';
     }
   }
@@ -376,7 +383,7 @@ $('copy').onclick = async () => {
 };
 
 function appendMetaDots(container, parts) {
-  container.replaceChildren();
+  setChildren(container);
   parts.forEach((part, idx) => {
     if (idx > 0) container.appendChild(document.createElement('i'));
     container.appendChild(document.createTextNode(part));
@@ -385,7 +392,8 @@ function appendMetaDots(container, parts) {
 
 function renderFooter(story) {
   const footer = $('footer');
-  footer.replaceChildren(
+  setChildren(
+    footer,
     document.createTextNode('Bản dịch tiếng Việt có hỗ trợ AI · Giọng đọc tổng hợp'),
     document.createElement('br')
   );
@@ -412,7 +420,7 @@ function renderFooter(story) {
 
 function renderMenuCards() {
   const grid = $('storyGrid');
-  grid.replaceChildren();
+  setChildren(grid);
   library.forEach(story => {
     const card = document.createElement('button');
     card.type = 'button';
@@ -490,6 +498,7 @@ function showMenu(push = true) {
   activeStory = null;
   tracks = null;
   rows = [];
+  $('menuStatus').textContent = '';
   $('playerView').hidden = true;
   $('backToMenu').hidden = true;
   $('share').hidden = true;
@@ -530,7 +539,7 @@ async function openStory(storyId, opts = {}) {
   appendMetaDots($('storyGenres'), Array.isArray(story.genres) ? story.genres : []);
 
   const titleEl = $('storyTitle');
-  titleEl.replaceChildren();
+  setChildren(titleEl);
   const titleLines = Array.isArray(story.displayTitle) && story.displayTitle.length
     ? story.displayTitle
     : [story.title];
@@ -543,7 +552,7 @@ async function openStory(storyId, opts = {}) {
   document.title = story.title + ' · Liên Âm';
   renderFooter(story);
 
-  $('chapters').replaceChildren();
+  setChildren($('chapters'));
   $('summary').textContent = '';
   $('number').textContent = '';
   $('current').textContent = 'Đang tải danh sách chương…';
@@ -555,14 +564,14 @@ async function openStory(storyId, opts = {}) {
   }
 
   try {
-    const response = await fetch(storyPath(story, 'playlist.json'));
+    const response = await fetch(storyPath(story, 'playlist.json'), { cache: 'no-cache' });
     if (!response.ok) throw Error();
     const loadedTracks = await response.json();
-    if (seq !== storyLoadSeq || activeStory?.id !== story.id) return;
+    if (seq !== storyLoadSeq || !activeStory || activeStory.id !== story.id) return;
 
     tracks = loadedTracks;
     const listEl = $('chapters');
-    listEl.replaceChildren();
+    setChildren(listEl);
 
     rows = tracks.map((track, i) => {
       const playable = hasAudio(track);
@@ -652,7 +661,7 @@ window.addEventListener('popstate', () => {
 });
 
 async function init() {
-  const response = await fetch('library.json');
+  const response = await fetch('library.json', { cache: 'no-cache' });
   if (!response.ok) throw Error();
   library = await response.json();
 
@@ -678,6 +687,12 @@ async function init() {
     }
   }
 }
+
+window.addEventListener('error', () => {
+  if (!library.length) {
+    $('menuStatus').textContent = 'Trình duyệt gặp lỗi khi tải trang. Hãy tải lại hoặc cập nhật trình duyệt.';
+  }
+});
 
 init().catch(() => {
   $('menuStatus').textContent = 'Không tải được thư viện truyện. Hãy tải lại trang.';
