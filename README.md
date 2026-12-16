@@ -5,7 +5,7 @@
 Thư viện truyện dịch tiếng Việt có hỗ trợ AI kèm trình phát audio giọng nữ Ngọc Huyền ([KorvaTTS](https://github.com/dogenthq/KorvaTTS)) và chế độ đọc chữ trực tiếp. Mở trang chính để chọn bộ truyện muốn nghe hoặc đọc:
 
 1. **Thê tử của ta là đại lão Đại Thừa kỳ** (*我的妻子是大乘期大佬* — Hàm Ngư Lão Bạch): 70 chương dịch (50 chương đã có bản đọc MP3, nguồn [iQIYI](https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html) chương 1–50 và [czbooks](https://czbooks.net/n/uip8p1) từ chương 51).
-2. **Nam sinh của học viện nữ sinh** (*女子学院的男生* — Ma Thần Thôn Thiên): 5 chương đầu dịch từ [bản chữ trên 8book](https://8book.com/novelbooks/141985), sẵn sàng đọc chữ và tạo bản đọc audio.
+2. **Nam sinh của học viện nữ sinh** (*女子学院的男生* — Ma Thần Thôn Thiên): 15 chương đầu dịch từ [bản chữ trên 8book](https://8book.com/novelbooks/141985), sẵn sàng đọc chữ và nghe giọng Ngọc Huyền.
 
 ## Tính năng trình phát
 
