@@ -1,6 +1,6 @@
 # Thê tử của ta là đại lão Đại Thừa kỳ
 
-[Nghe truyện trên Liên Âm](https://maithanhtrung123.github.io/Th-t-c-a-ta-l-i-l-o-i-Th-a-K-/)
+[Nghe truyện trên Liên Âm](https://maithanhtrung123.github.io/Audio-Manhua/)
 
 70 chương đầu của *我的妻子是大乘期大佬* do Hàm Ngư Lão Bạch (咸鱼老白) sáng tác. Bản dịch tiếng Việt có hỗ trợ AI dựa trên [bản chữ của iQIYI](https://wenxue.iqiyi.com/book/detail-2dvqqg8367l.html) (chương 1–50) và [bản lưu trữ công khai](https://czbooks.net/n/uip8p1) (từ chương 51). [Trang giới thiệu trên Rongshuxia](https://www.rongshuxia.com/bqx/foclamycur) dẫn tới một ấn bản khác trên Qidian. Hai bản có thể khác nhau đôi chút.
 
