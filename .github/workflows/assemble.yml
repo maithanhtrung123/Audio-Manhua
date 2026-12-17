@@ -50,7 +50,12 @@ jobs:
           dest = base / 'tracks'
           dest.mkdir(parents=True, exist_ok=True)
           tmp = root / '_tracks_tmp'
-          for mp3 in tmp.rglob('*.mp3'):
+          sub = (tmp / story['base'] / 'tracks') if story.get('base') else (tmp / 'tracks')
+          candidates = list(sub.glob('*.mp3')) if sub.is_dir() else []
+          candidates += list(tmp.glob('*.mp3'))
+          if not candidates:
+              raise RuntimeError(f'No MP3 artifacts found in {tmp} for story {story_id}')
+          for mp3 in candidates:
               shutil.move(str(mp3), str(dest / mp3.name))
           shutil.rmtree(tmp, ignore_errors=True)
           PY

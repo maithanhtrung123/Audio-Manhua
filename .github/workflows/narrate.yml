@@ -50,12 +50,21 @@ jobs:
         env:
           STORY: ${{ inputs.story }}
           CHAPTER: ${{ matrix.chapter }}
-        run: python tools/narrate.py --story "$STORY" "$CHAPTER"
+        run: |
+          python tools/narrate.py --story "$STORY" "$CHAPTER"
+          python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          lib = json.loads(Path('library.json').read_text(encoding='utf8'))
+          story = next(x for x in lib if x['id'] == os.environ['STORY'])
+          base = Path(story['base']) if story.get('base') else Path('.')
+          name = f"{int(os.environ['CHAPTER']):02d}.mp3"
+          Path('_artifact').mkdir(exist_ok=True)
+          shutil.copy2(base / 'tracks' / name, Path('_artifact') / name)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: chapter-${{ matrix.chapter }}
-          path: |
-            tracks/*.mp3
-            stories/*/tracks/*.mp3
+          path: _artifact/*.mp3
           if-no-files-found: error
           retention-days: 2
