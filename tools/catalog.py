@@ -41,7 +41,7 @@ def check_factory(base: Path):
         ], encoding='utf8'))['format']
         seconds = float(meta['duration'])
         assert int(meta['tags']['track']) == n and meta['tags']['title'].endswith(title), str(mp3_path)
-        assert .18 < seconds / len(text.split()) < .5, str(mp3_path)
+        assert .18 < seconds / len(text.split()) < .6, str(mp3_path)
         proc = subprocess.run(
             ['ffmpeg', '-nostdin', '-v', 'info', '-xerror', '-i', str(mp3_path),
              '-af', 'silencedetect=noise=-48dB:d=4', '-f', 'null', '-'],

@@ -60,5 +60,36 @@
         "url": "https://8book.com/novelbooks/141985"
       }
     ]
+  },
+  {
+    "id": "i-dont-want-to-shrink",
+    "base": "stories/i-dont-want-to-shrink",
+    "title": "I Don't Want to Shrink!",
+    "displayTitle": [
+      "I Don't Want",
+      "to Shrink!"
+    ],
+    "originalTitle": "我不想变小啊",
+    "author": "Ah Jiu",
+    "voice": "Giọng Anh châu Á (Luna)",
+    "lang": "en",
+    "ttsEngine": "edge",
+    "ttsVoice": "en-SG-LunaNeural",
+    "genres": [
+      "English",
+      "Sci-Fi",
+      "Slice of Life"
+    ],
+    "cover": "stories/i-dont-want-to-shrink/cover.webp",
+    "coverAlt": "Miniature young man standing on a woven quilt looking up at a colossal bedroom under a blue meteor shower",
+    "summary": "Shrunk overnight to less than two millimeters tall after a blue meteor strikes, Su Chen wakes up in a colossal bedroom where everyday objects tower like mountains—and must survive to return to his sister.",
+    "audioCount": 5,
+    "chapterCount": 5,
+    "sources": [
+      {
+        "label": "Bản chữ gốc trên czbooks",
+        "url": "https://czbooks.net/n/s6gdd36h"
+      }
+    ]
   }
 ]

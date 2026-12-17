@@ -1,12 +1,11 @@
-"""Generate chapter audio with the Ngọc Huyền voice. Run from repository root."""
+"""Generate chapter audio (KorvaTTS for Vietnamese, Edge Neural TTS for English). Run from repo root."""
 import argparse
+import asyncio
 import json
 from pathlib import Path
 import subprocess
-
-import numpy as np
-from korvatts import TTS
-from korvatts.text_processor import chunk_text
+import sys
+import tempfile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
@@ -51,8 +50,11 @@ def load_story(story_id: str) -> tuple[dict, Path]:
     return story, base
 
 
-def narrate(model, story: dict, base: Path, titles: list[str], n: int) -> None:
-    """Synthesize a single chapter MP3 file for the given story."""
+def narrate_korva(model, story: dict, base: Path, titles: list[str], n: int) -> None:
+    """Synthesize a single Vietnamese chapter MP3 file using KorvaTTS."""
+    import numpy as np
+    from korvatts.text_processor import chunk_text
+
     key = f'{n:02}'
     title = titles[n - 1]
     text = (base / 'chapters' / f'{key}.txt').read_text(encoding='utf8')
@@ -73,7 +75,7 @@ def narrate(model, story: dict, base: Path, titles: list[str], n: int) -> None:
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
         for i, sentence in enumerate(chunks):
             wav, seconds = model.synthesize(
-                sentence, voice='ngoc_huyen', lang='vi',
+                sentence, voice=story.get('ttsVoice', 'ngoc_huyen'), lang=story.get('lang', 'vi'),
                 total_steps=8, speed=1.05, seed=1000 * n + i,
             )
             if not np.isfinite(wav).all() or np.abs(wav).max() < .01 or seconds < .1 * len(sentence.split()):
@@ -87,6 +89,54 @@ def narrate(model, story: dict, base: Path, titles: list[str], n: int) -> None:
     temp.replace(dest)
 
 
+def narrate_edge(story: dict, base: Path, titles: list[str], n: int) -> None:
+    """Synthesize a single chapter MP3 using Microsoft Edge Neural TTS (e.g. en-SG-LunaNeural)."""
+    try:
+        import edge_tts
+    except ImportError:
+        local_tts = REPO_ROOT.parent / 'audio-work' / 'tts'
+        if local_tts.is_dir():
+            sys.path.insert(0, str(local_tts))
+            import edge_tts
+        else:
+            raise
+
+    key = f'{n:02}'
+    title = titles[n - 1]
+    lang = story.get('lang', 'en')
+    voice = story.get('ttsVoice', 'en-SG-LunaNeural')
+    text = (base / 'chapters' / f'{key}.txt').read_text(encoding='utf8').strip()
+    heading = f'Chapter {n}. {title.rstrip(".?!")}.' if lang == 'en' else f'Chương {vietnamese_number(n)}. {title.rstrip(".?!")}.'
+    spoken_text = heading + '\n\n' + '\n\n'.join(line.strip() for line in text.splitlines() if line.strip())
+
+    dest = base / 'tracks' / f'{key}.mp3'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp = dest.with_suffix('.part.mp3')
+
+    with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as raw_tmp:
+        raw_path = Path(raw_tmp.name)
+
+    try:
+        async def synth() -> None:
+            comm = edge_tts.Communicate(spoken_text, voice=voice, rate='+0%')
+            await comm.save(str(raw_path))
+
+        asyncio.run(synth())
+        meta_title = f'Chapter {n} - {title}' if lang == 'en' else f'Chương {n} - {title}'
+        cmd = [
+            'ffmpeg', '-loglevel', 'error', '-y', '-i', str(raw_path),
+            '-ac', '1', '-ar', '24000', '-b:a', '64k',
+            '-metadata', f'title={meta_title}', '-metadata', f'track={n}',
+            '-metadata', f'album={story["title"]}',
+            '-metadata', f'artist={story["author"]}', str(temp),
+        ]
+        subprocess.run(cmd, check=True)
+        temp.replace(dest)
+        print(f'Synthesized {story["id"]} ch {n:02d} ({voice}) -> {dest.name}', flush=True)
+    finally:
+        raw_path.unlink(missing_ok=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description='Generate chapter MP3s for a story in library.json.')
     parser.add_argument('--story', default='the-tu-dai-thua-ky', help='Story ID from library.json')
@@ -95,9 +145,18 @@ def main() -> None:
 
     story, base = load_story(args.story)
     titles = (base / 'titles.txt').read_text(encoding='utf8').splitlines()
-    tts = TTS(num_threads=4)
-    for ch in args.chapters:
-        narrate(tts, story, base, titles, ch)
+    engine = story.get('ttsEngine', 'korva')
+
+    if engine == 'edge':
+        for ch in args.chapters:
+            narrate_edge(story, base, titles, ch)
+    elif engine == 'korva':
+        from korvatts import TTS
+        tts = TTS(num_threads=4)
+        for ch in args.chapters:
+            narrate_korva(tts, story, base, titles, ch)
+    else:
+        raise ValueError(f'Unsupported ttsEngine: {engine!r}')
 
 
 if __name__ == '__main__':

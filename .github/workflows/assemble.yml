@@ -10,6 +10,7 @@ on:
         options:
           - the-tu-dai-thua-ky
           - nam-sinh-hoc-vien-nu-sinh
+          - i-dont-want-to-shrink
       run_id:
         required: true
         description: "Mã lần chạy Đọc truyện"

@@ -10,6 +10,7 @@ on:
         options:
           - the-tu-dai-thua-ky
           - nam-sinh-hoc-vien-nu-sinh
+          - i-dont-want-to-shrink
       chapters:
         description: "Số chương cần đọc (mảng JSON)"
         required: true
@@ -37,15 +38,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Cài bộ đọc và tải giọng Ngọc Huyền
+      - name: Cài bộ đọc và tải mô hình giọng
+        env:
+          STORY: ${{ inputs.story }}
         run: |
-          python -m pip install -q korvatts==0.1.3 imageio-ffmpeg
+          python -m pip install -q imageio-ffmpeg
           mkdir -p bin
           ln -s "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" bin/ffmpeg
           echo "$PWD/bin" >> "$GITHUB_PATH"
-          for file in onnx/{duration_predictor,text_encoder,vector_estimator,vocoder}.onnx onnx/{tts,unicode_indexer}.json voice_styles/ngoc_huyen.json; do
-            curl -fsSL --retry 4 --retry-all-errors --create-dirs -o "assets/$file" "https://huggingface.co/dogenthq/KorvaTTS/resolve/main/$file"
-          done
+          ENGINE=$(python -c "import json, os; lib=json.load(open('library.json', encoding='utf8')); print(next(x for x in lib if x['id']==os.environ['STORY']).get('ttsEngine', 'korva'))")
+          if [ "$ENGINE" = "edge" ]; then
+            python -m pip install -q edge-tts
+          else
+            python -m pip install -q korvatts==0.1.3
+            for file in onnx/{duration_predictor,text_encoder,vector_estimator,vocoder}.onnx onnx/{tts,unicode_indexer}.json voice_styles/ngoc_huyen.json; do
+              curl -fsSL --retry 4 --retry-all-errors --create-dirs -o "assets/$file" "https://huggingface.co/dogenthq/KorvaTTS/resolve/main/$file"
+            done
+          fi
       - name: Tạo tệp MP3
         env:
           STORY: ${{ inputs.story }}
