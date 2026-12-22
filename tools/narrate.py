@@ -51,6 +51,8 @@ def spell_numbers(text: str) -> str:
     text = re.sub(r'(?<=\d),(?=\d)', ' phẩy ', text)
     text = re.sub(r'(?i)\b(thứ )(1|4)\b', lambda m: m[1] + {'1': 'nhất', '4': 'tư'}[m[2]], text)
     text = re.sub(r'\d+', lambda m: f' {vietnamese_number(int(m[0]))} ', text)
+    # The voice slurs 'nghìn không trăm' into 'nghìn một trăm'; 'ngàn' keeps 'không' audible.
+    text = text.replace('nghìn không trăm', 'ngàn không trăm')
     text = re.sub(r'[ \t]{2,}', ' ', text)
     return re.sub(r' (?=[.,;:!?”’)\]】》])|(?<=[“‘(\[【《]) ', '', text)
 
