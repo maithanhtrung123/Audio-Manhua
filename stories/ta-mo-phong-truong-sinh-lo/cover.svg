@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  <title>Ta Mô Phỏng Trường Sinh Lộ</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#091d2c"/><stop offset=".5" stop-color="#23545b"/>
+      <stop offset=".77" stop-color="#a6bda9"/><stop offset="1" stop-color="#ebca8a"/>
+    </linearGradient>
+    <linearGradient id="trail" x2="1" y2="0">
+      <stop stop-color="#fff8db"/><stop offset="1" stop-color="#fff8db" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H900V900H0z"/>
+  <circle fill="#efbe77" cx="450" cy="586" r="155"/>
+  <circle fill="none" stroke="#ffe1a4" opacity=".54" cx="450" cy="586" r="174"/>
+  <path fill="url(#trail)" d="M224 447L612 287 228 452zM307 451L810 242 310 455z"/>
+  <g fill="#fff5d7"><circle cx="227" cy="449" r="5"/><circle cx="309" cy="453" r="4"/></g>
+  <path fill="#516f68" d="M0 546l125-48 78 70 48-28 72 64 50-9 82 44 82-71 42 9 111-106 43 11 82-69 85 75V900H0z"/>
+  <path fill="#2b5253" d="M0 418l81 58 24 54 44-3 74 91 44-8 89 51 75 26 118-61 55 7 66-29 95 37 135-72V900H0z"/>
+  <path fill="#123539" d="M0 615l68 11 92 73 114-16 79 43 134 13 125-81 47 11 74-91 52 3 115-96V900H0z"/>
+  <path fill="#091d28" d="M0 667l165 74 74-1 89 43 115 7 99 50 162-57 87-88 109-65V900H0z"/>
+  <g fill="#fff0cc" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="450" y="157" font-size="69" letter-spacing="4">TA MÔ PHỎNG</text>
+    <text x="450" y="266" font-size="83" font-weight="bold">TRƯỜNG SINH LỘ</text>
+    <text x="450" y="854" font-size="29" letter-spacing="5">PHẪN NỘ ĐÍCH Ô TẶC</text>
+  </g>
+  <path fill="none" stroke="#ebca8a" opacity=".65" stroke-width="2" d="M25 25H875V875H25z"/>
+</svg>

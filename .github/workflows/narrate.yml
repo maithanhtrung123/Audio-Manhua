@@ -11,6 +11,7 @@ on:
           - the-tu-dai-thua-ky
           - nam-sinh-hoc-vien-nu-sinh
           - i-dont-want-to-shrink
+          - ta-mo-phong-truong-sinh-lo
       chapters:
         description: "Số chương cần đọc (mảng JSON)"
         required: true

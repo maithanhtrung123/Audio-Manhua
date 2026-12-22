@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,8 +60,20 @@ def narrate_korva(model, story: dict, base: Path, titles: list[str], n: int) -> 
     title = titles[n - 1]
     text = (base / 'chapters' / f'{key}.txt').read_text(encoding='utf8')
     text = text.translate(str.maketrans({'“': '', '”': '', '…': '...', '—': ', '}))
+    if story.get('simplePunctuation'):
+        # Preserve the reader's text. Let the voice follow commas and full stops only.
+        text = text.translate(str.maketrans({
+            '【': '', '】': '', '《': '', '》': '', '↑': '',
+            ':': ',', ';': ',', '(': ', ', ')': '',
+            '%': ' phần trăm', '/': ' trên ',
+        }))
+        text = ' '.join(line if line.endswith(('.', '?', '!', ',')) else line + '.'
+                        for line in map(str.strip, text.splitlines()) if line)
+        text = re.sub(r'[.?!]+(?:\s+[.?!]+)*', '.', text)
+        text = re.sub(r'\s+,', ',', text)
+        text = re.sub(r',+', ',', text)
     chunks = [f'Chương {vietnamese_number(n)}. {title.rstrip("?!")}.']
-    chunks.extend(chunk_text(' '.join(text.splitlines()), max_len=210))
+    chunks.extend(chunk_text(' '.join(text.splitlines()), max_len=260 if story.get('simplePunctuation') else 210))
     dest = base / 'tracks' / f'{key}.mp3'
     dest.parent.mkdir(parents=True, exist_ok=True)
     temp = dest.with_suffix('.part.mp3')
@@ -140,6 +153,7 @@ def narrate_edge(story: dict, base: Path, titles: list[str], n: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description='Generate chapter MP3s for a story in library.json.')
     parser.add_argument('--story', default='the-tu-dai-thua-ky', help='Story ID from library.json')
+    parser.add_argument('--assets-dir', type=Path, help='Local KorvaTTS assets')
     parser.add_argument('chapters', nargs='+', type=int, help='1-based chapter numbers to narrate')
     args = parser.parse_args()
 
@@ -152,7 +166,7 @@ def main() -> None:
             narrate_edge(story, base, titles, ch)
     elif engine == 'korva':
         from korvatts import TTS
-        tts = TTS(num_threads=4)
+        tts = TTS(assets_dir=args.assets_dir, num_threads=4)
         for ch in args.chapters:
             narrate_korva(tts, story, base, titles, ch)
     else:

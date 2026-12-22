@@ -91,5 +91,38 @@
         "url": "https://czbooks.net/n/s6gdd36h"
       }
     ]
+  },
+  {
+    "id": "ta-mo-phong-truong-sinh-lo",
+    "base": "stories/ta-mo-phong-truong-sinh-lo",
+    "title": "Ta Mô Phỏng Trường Sinh Lộ",
+    "displayTitle": [
+      "Ta Mô Phỏng",
+      "Trường Sinh Lộ"
+    ],
+    "originalTitle": "我的模拟长生路",
+    "author": "Phẫn Nộ Đích Ô Tặc",
+    "voice": "Giọng nữ Ngọc Huyền",
+    "ttsVoice": "ngoc_huyen",
+    "simplePunctuation": true,
+    "genres": [
+      "Tiên hiệp",
+      "Luân hồi"
+    ],
+    "cover": "stories/ta-mo-phong-truong-sinh-lo/cover.svg",
+    "coverAlt": "Hai vệt sao băng trên dãy núi dưới trăng",
+    "summary": "Lý Phàm tìm tiên suốt nửa đời mà chẳng thấy bóng dáng một ai. Đêm mừng thọ bảy mươi tuổi, hai vị tiên nhân tìm đến, hủy cả kinh thành. Nếu được trở về năm hai mươi tuổi, hắn sẽ làm gì với năm mươi năm biết trước ấy?",
+    "audioCount": 1,
+    "chapterCount": 25,
+    "sources": [
+      {
+        "label": "Nguyên tác trên Qidian",
+        "url": "https://www.qidian.com/book/1033422902/"
+      },
+      {
+        "label": "Bản chữ gốc trên czbooks",
+        "url": "https://czbooks.net/n/s6pal3"
+      }
+    ]
   }
 ]
