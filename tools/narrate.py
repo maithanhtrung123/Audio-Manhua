@@ -13,14 +13,14 @@ DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tá
 
 
 def vietnamese_number(n: int) -> str:
-    """Convert chapter number (1..999) into natural spoken Vietnamese."""
-    if n <= 0 or n >= 1000:
-        raise ValueError(f'Unsupported chapter number: {n}')
-    if n <= 10:
-        return 'mười' if n == 10 else DIGITS[n]
+    """Convert a non-negative integer below one trillion into natural spoken Vietnamese."""
+    if n < 0 or n >= 10 ** 12:
+        raise ValueError(f'Unsupported number: {n}')
+    if n < 10:
+        return DIGITS[n]
     if n < 20:
         unit = n % 10
-        return 'mười ' + ('lăm' if unit == 5 else DIGITS[unit])
+        return 'mười' + ('' if unit == 0 else ' lăm' if unit == 5 else f' {DIGITS[unit]}')
     if n < 100:
         tens, unit = divmod(n, 10)
         head = f'{DIGITS[tens]} mươi'
@@ -28,13 +28,31 @@ def vietnamese_number(n: int) -> str:
             return head
         unit_word = {1: 'mốt', 5: 'lăm'}.get(unit, DIGITS[unit])
         return f'{head} {unit_word}'
-    hundreds, rem = divmod(n, 100)
-    head = f'{DIGITS[hundreds]} trăm'
+    for size, name in ((10 ** 9, 'tỷ'), (10 ** 6, 'triệu'), (1000, 'nghìn'), (100, 'trăm')):
+        if n >= size:
+            break
+    high, rem = divmod(n, size)
+    head = f'{vietnamese_number(high)} {name}'
     if rem == 0:
         return head
+    if size > 100 and rem < 100:
+        head += ' không trăm'
     if rem < 10:
-        return f'{head} lẻ {DIGITS[rem]}'
+        head += ' lẻ'
     return f'{head} {vietnamese_number(rem)}'
+
+
+def spell_numbers(text: str) -> str:
+    """Spell out digits: the Korva voice works on raw characters and misreads numerals."""
+    text = re.sub(r'(?m)^(\s*)(\d+)\.\s+', lambda m: f'{m[1]}Mục {vietnamese_number(int(m[2]))}, ', text)
+    text = re.sub(r'(?<=\d)\.(?=\d{3}(?!\d))', '', text)
+    text = re.sub(r'(?<=\d)\s*/\s*(?=\d)', ' trên ', text)
+    text = re.sub(r'(?<=\d)\s*%', ' phần trăm', text)
+    text = re.sub(r'(?<=\d),(?=\d)', ' phẩy ', text)
+    text = re.sub(r'(?i)\b(thứ )(1|4)\b', lambda m: m[1] + {'1': 'nhất', '4': 'tư'}[m[2]], text)
+    text = re.sub(r'\d+', lambda m: f' {vietnamese_number(int(m[0]))} ', text)
+    text = re.sub(r'[ \t]{2,}', ' ', text)
+    return re.sub(r' (?=[.,;:!?”’)\]】》])|(?<=[“‘(\[【《]) ', '', text)
 
 
 def load_story(story_id: str) -> tuple[dict, Path]:
@@ -59,6 +77,7 @@ def narrate_korva(model, story: dict, base: Path, titles: list[str], n: int) -> 
     key = f'{n:02}'
     title = titles[n - 1]
     text = (base / 'chapters' / f'{key}.txt').read_text(encoding='utf8')
+    text = spell_numbers(text)
     text = text.translate(str.maketrans({'“': '', '”': '', '…': '...', '—': ', '}))
     if story.get('simplePunctuation'):
         # Preserve the reader's text. Let the voice follow commas and full stops only.
