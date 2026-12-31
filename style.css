@@ -70,6 +70,17 @@ h2{margin:0;font-size:18px;line-height:1.4;font-weight:600}
 .autoplay span:before{content:"";width:14px;height:14px;display:block;border-radius:50%;background:white}
 .autoplay input:checked+span{background:var(--mint)}
 .autoplay input:checked+span:before{transform:translateX(14px);background:var(--paper)}
+.bgm-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding-top:12px;border-top:1px solid #ffffff16;color:var(--sub);font-size:14px}
+.bgm-pick{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap;flex-shrink:0}
+.bgm-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.bgm-pick:hover{color:var(--gold)}
+.bgm-pick:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+.bgm-vol-wrap{display:flex;align-items:center;gap:10px;flex:1;max-width:190px;min-width:96px}
+#bgmVol{width:100%;height:26px;appearance:none;display:block;margin:0;background:linear-gradient(to right,var(--mint) var(--bpos,22%),#ffffff30 var(--bpos,22%)) center / 100% 4px no-repeat}
+#bgmVol::-webkit-slider-thumb{appearance:none;height:12px;width:12px;border-radius:50%;background:var(--mint)}
+#bgmVol::-moz-range-thumb{height:12px;width:12px;border-radius:50%;background:var(--mint);border:none}
+#bgmVol:disabled{opacity:.35;cursor:default}
+#bgmVolLabel{font-size:12px;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
 #status{color:var(--gold);font-size:14px;margin:10px 0 0}
 .tabs{gap:32px;border-bottom:1px solid var(--line);color:var(--sub)}
 .tabs button{font-weight:600;padding:0 0 16px;border-bottom:2px solid transparent}
@@ -113,6 +124,7 @@ dialog form{float:right;margin:-14px -12px 0 0;font-size:24px}
  .player{align-self:stretch;padding-top:14px;margin-top:16px}.now{display:block;text-align:center}#current{font-size:16px;margin-top:3px}
  .rail{margin-top:6px}.controls{gap:clamp(5px,3vw,16px)}#play{width:58px;height:58px}
  .options{font-size:13px}.rate{min-width:56px}.options svg{width:18px}
+ .bgm-bar{font-size:13px;gap:12px}.bgm-pick svg{width:18px;height:18px}.bgm-vol-wrap{max-width:150px}
  .tabs{gap:22px;font-size:14px;justify-content:space-around}.tabs button{padding-bottom:11px}
  #summary{display:none}li button{font-size:15px;gap:10px;padding:14px 10px}.num,.stamp{font-size:13px}li button>svg{display:none}
  #prose{font-size:19px}#reader{margin:24px auto}#reader h2{font-size:24px}

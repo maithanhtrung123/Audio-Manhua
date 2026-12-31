@@ -2,9 +2,15 @@
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
+const bgm = $('bgm');
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_KEY = 'lien-am-v2';
 const LEGACY_KEY = 'lien-am';
+const BGM_TRACKS = {
+  'co-phong': 'audio/bgm-co-phong.mp3',
+  'sao-dem': 'audio/bgm-sao-dem.mp3',
+  'mua-dem': 'audio/bgm-mua-dem.mp3'
+};
 
 const paths = {
   share: 'M9 8l6-6 6 6M15 2v13M6 9H3v12h18v-9',
@@ -19,7 +25,8 @@ const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
   book: 'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14',
-  sound: 'M4 10v5M9 5v14M15 8v9M20 4v16'
+  sound: 'M4 10v5M9 5v14M15 8v9M20 4v16',
+  music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'
 };
 
 function icon(name) {
@@ -82,6 +89,8 @@ function loadState() {
         return {
           speed: typeof parsed.speed === 'string' ? parsed.speed : '1',
           auto: parsed.auto !== false,
+          bgmTrack: parsed.bgmTrack === 'off' || Object.prototype.hasOwnProperty.call(BGM_TRACKS, parsed.bgmTrack) ? parsed.bgmTrack : 'co-phong',
+          bgmVol: Number.isFinite(parsed.bgmVol) ? Math.min(100, Math.max(0, Math.round(parsed.bgmVol))) : 22,
           lastStory: typeof parsed.lastStory === 'string' ? parsed.lastStory : '',
           stories: parsed.stories && typeof parsed.stories === 'object' ? parsed.stories : {}
         };
@@ -107,13 +116,125 @@ function loadState() {
       }
     }
   } catch {}
-  return { speed: '1', auto: true, lastStory: '', stories: {} };
+  return { speed: '1', auto: true, bgmTrack: 'co-phong', bgmVol: 22, lastStory: '', stories: {} };
 }
 
 const state = loadState();
 const rate = $('rate');
 if ([...rate.options].some(o => o.value === state.speed)) rate.value = state.speed;
 $('auto').checked = state.auto !== false;
+
+const bgmSelect = $('bgmSelect');
+const bgmVol = $('bgmVol');
+if ([...bgmSelect.options].some(o => o.value === state.bgmTrack)) bgmSelect.value = state.bgmTrack;
+bgmVol.value = String(state.bgmVol);
+
+let bgmFadeTimer = null;
+
+function stopBgmFade() {
+  if (bgmFadeTimer) {
+    clearInterval(bgmFadeTimer);
+    bgmFadeTimer = null;
+  }
+}
+
+function targetBgmVolume() {
+  return Math.min(1, Math.max(0, Number(bgmVol.value) / 100));
+}
+
+function updateBgmUI() {
+  const track = bgmSelect.value;
+  const vol = Math.min(100, Math.max(0, Math.round(Number(bgmVol.value))));
+  $('bgmLabel').textContent = bgmSelect.selectedOptions[0].text;
+  $('bgmVolLabel').textContent = vol + '%';
+  bgmVol.style.setProperty('--bpos', vol + '%');
+  bgmVol.disabled = track === 'off';
+}
+
+function syncBgmPlayback(forcePlay = false) {
+  const track = bgmSelect.value;
+  if (track === 'off' || !Object.prototype.hasOwnProperty.call(BGM_TRACKS, track)) {
+    fadeOutBgm(true);
+    return;
+  }
+  const src = BGM_TRACKS[track];
+  if (bgm.getAttribute('src') !== src) {
+    bgm.src = src;
+  }
+  const shouldPlay = forcePlay || (!audio.paused && !audio.ended);
+  if (shouldPlay && targetBgmVolume() > 0) {
+    fadeInBgm();
+  } else {
+    fadeOutBgm(false);
+  }
+}
+
+function fadeInBgm() {
+  stopBgmFade();
+  const goal = targetBgmVolume();
+  if (goal <= 0) {
+    bgm.volume = 0;
+    return;
+  }
+  if (bgm.paused) {
+    bgm.volume = 0;
+    bgm.play().catch(() => {});
+  }
+  const step = Math.max(0.01, goal / 12);
+  bgmFadeTimer = setInterval(() => {
+    const next = Math.min(goal, bgm.volume + step);
+    bgm.volume = next;
+    if (next >= goal - 0.001) {
+      bgm.volume = goal;
+      stopBgmFade();
+    }
+  }, 50);
+}
+
+function fadeOutBgm(clearSrc = false) {
+  stopBgmFade();
+  if (bgm.paused) {
+    if (clearSrc) bgm.removeAttribute('src');
+    return;
+  }
+  const start = bgm.volume;
+  const step = Math.max(0.015, start / 8);
+  bgmFadeTimer = setInterval(() => {
+    const next = Math.max(0, bgm.volume - step);
+    bgm.volume = next;
+    if (next <= 0.001) {
+      bgm.pause();
+      bgm.volume = 0;
+      if (clearSrc) bgm.removeAttribute('src');
+      stopBgmFade();
+    }
+  }, 40);
+}
+
+updateBgmUI();
+bgmSelect.onchange = () => {
+  updateBgmUI();
+  syncBgmPlayback(false);
+  save();
+};
+bgmVol.oninput = () => {
+  updateBgmUI();
+  const goal = targetBgmVolume();
+  if (bgmSelect.value !== 'off' && !audio.paused) {
+    stopBgmFade();
+    if (goal > 0) {
+      const src = BGM_TRACKS[bgmSelect.value];
+      if (bgm.getAttribute('src') !== src) bgm.src = src;
+      bgm.volume = goal;
+      if (bgm.paused) bgm.play().catch(() => {});
+    } else {
+      bgm.pause();
+    }
+  } else if (!bgm.paused) {
+    bgm.volume = goal;
+  }
+  save();
+};
 
 function persistState() {
   try {
@@ -132,6 +253,8 @@ function hasAudio(track) {
 function save() {
   state.speed = rate.value;
   state.auto = $('auto').checked;
+  state.bgmTrack = bgmSelect.value;
+  state.bgmVol = Math.round(Number(bgmVol.value));
   if (activeStory && tracks && tracks[index]) {
     const playable = hasAudio(tracks[index]);
     const position = playable
@@ -192,6 +315,7 @@ function setControlsEnabled(enabled) {
 function clearAudio() {
   if (!audio.paused) audio.pause();
   audio.removeAttribute('src');
+  fadeOutBgm(false);
 }
 
 function select(i, start = false, time = 0) {
@@ -279,20 +403,22 @@ audio.ontimeupdate = () => {
   progress(audio.currentTime);
   save();
 };
-audio.onplay = playing;
-audio.onpause = () => { playing(); save(); };
+audio.onplay = () => { playing(); syncBgmPlayback(true); };
+audio.onpause = () => { playing(); fadeOutBgm(false); save(); };
 audio.onplaying = () => { $('status').textContent = ''; };
 audio.onwaiting = () => {
   if (!audio.paused) $('status').textContent = 'Đang tải âm thanh…';
 };
 audio.onerror = () => {
   if (!audio.getAttribute('src')) return;
+  fadeOutBgm(false);
   $('status').textContent = 'Không tải được âm thanh. Nhấn Phát để thử lại.';
 };
 audio.onended = () => {
   if ($('auto').checked && tracks[index + 1]) {
     select(index + 1, hasAudio(tracks[index + 1]));
   } else {
+    fadeOutBgm(false);
     $('status').textContent = tracks[index + 1]
       ? 'Đã hết chương.'
       : 'Bạn đã nghe hết ' + tracks.length + ' chương.';

@@ -10,8 +10,8 @@
   <meta name="description" content="Thư viện truyện audio tiếng Việt với giọng đọc Ngọc Huyền và bản đọc chữ đầy đủ.">
   <meta property="og:image" content="https://maithanhtrung123.github.io/Audio-Manhua/cover.webp">
   <link rel="icon" href="lotus.svg">
-  <link rel="stylesheet" href="style.css?v=20261216b">
-  <script defer src="player.js?v=20261216b"></script>
+  <link rel="stylesheet" href="style.css?v=20261231a">
+  <script defer src="player.js?v=20261231a"></script>
 </head>
 <body>
   <header><div class="wrap bar">
@@ -62,6 +62,21 @@
             </label>
             <label class="autoplay"><input id="auto" type="checkbox" checked><span></span>Tự chuyển chương</label>
             <a id="download" data-icon="download" download>Tải MP3</a>
+          </div>
+          <div class="bgm-bar" aria-label="Nhạc nền">
+            <audio id="bgm" loop preload="none"></audio>
+            <label class="bgm-pick"><span data-icon="music"></span><span id="bgmLabel">Đàn cổ phong</span>
+              <select id="bgmSelect" aria-label="Chọn nhạc nền">
+                <option value="off">Tắt nhạc</option>
+                <option selected value="co-phong">Đàn cổ phong</option>
+                <option value="sao-dem">Sáo trúc đêm</option>
+                <option value="mua-dem">Mưa rơi tĩnh lặng</option>
+              </select>
+            </label>
+            <div class="bgm-vol-wrap">
+              <input id="bgmVol" type="range" min="0" max="100" value="22" step="1" aria-label="Âm lượng nhạc nền">
+              <span id="bgmVolLabel">22%</span>
+            </div>
           </div>
           <p id="status" role="status"></p>
         </div>
