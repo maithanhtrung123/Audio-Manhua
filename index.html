@@ -10,8 +10,8 @@
   <meta name="description" content="Thư viện truyện audio tiếng Việt với giọng đọc Ngọc Huyền và bản đọc chữ đầy đủ.">
   <meta property="og:image" content="https://maithanhtrung123.github.io/Audio-Manhua/cover.webp">
   <link rel="icon" href="lotus.svg">
-  <link rel="stylesheet" href="style.css?v=20261231a">
-  <script defer src="player.js?v=20261231a"></script>
+  <link rel="stylesheet" href="style.css?v=20261231b">
+  <script defer src="player.js?v=20261231b"></script>
 </head>
 <body>
   <header><div class="wrap bar">
@@ -68,9 +68,21 @@
             <label class="bgm-pick"><span data-icon="music"></span><span id="bgmLabel">Đàn cổ phong</span>
               <select id="bgmSelect" aria-label="Chọn nhạc nền">
                 <option value="off">Tắt nhạc</option>
-                <option selected value="co-phong">Đàn cổ phong</option>
-                <option value="sao-dem">Sáo trúc đêm</option>
-                <option value="mua-dem">Mưa rơi tĩnh lặng</option>
+                <optgroup label="Mặc định">
+                  <option selected value="co-phong">Đàn cổ phong</option>
+                  <option value="sao-dem">Sáo trúc đêm</option>
+                  <option value="mua-dem">Mưa rơi tĩnh lặng</option>
+                </optgroup>
+                <optgroup label="Claude">
+                  <option value="tran-hai">Trấn Hải Vụ Ảnh</option>
+                  <option value="luan-hoi">Luân Hồi Mộng Cảnh</option>
+                  <option value="van-thuy">Vân Thủy Nguyệt Dạ</option>
+                </optgroup>
+                <optgroup label="Codex">
+                  <option value="tinh-tam">Tĩnh Tâm Tu Luyện</option>
+                  <option value="co-quan">Bí Cảnh Cổ Quan</option>
+                  <option value="thanh-phong">Thanh Phong Trúc Lâm</option>
+                </optgroup>
               </select>
             </label>
             <div class="bgm-vol-wrap">

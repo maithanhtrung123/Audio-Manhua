@@ -9,7 +9,13 @@ const LEGACY_KEY = 'lien-am';
 const BGM_TRACKS = {
   'co-phong': 'audio/bgm-co-phong.mp3',
   'sao-dem': 'audio/bgm-sao-dem.mp3',
-  'mua-dem': 'audio/bgm-mua-dem.mp3'
+  'mua-dem': 'audio/bgm-mua-dem.mp3',
+  'tran-hai': 'audio/claude-tran-hai.mp3',
+  'luan-hoi': 'audio/claude-luan-hoi.mp3',
+  'van-thuy': 'audio/claude-van-thuy.mp3',
+  'tinh-tam': 'audio/codex-tinh-tam.mp3',
+  'co-quan': 'audio/codex-co-quan.mp3',
+  'thanh-phong': 'audio/codex-thanh-phong.mp3'
 };
 
 const paths = {
